@@ -1,0 +1,172 @@
+@model IEnumerable<MovieArchive.Models.Movie>
+@{
+    ViewData["Title"] = "Filmler";
+    var genres = ViewBag.Genres as List<string> ?? new List<string>();
+    var currentGenre = ViewBag.CurrentGenre as string;
+    var currentSearch = ViewBag.CurrentSearch as string;
+    var favoritesOnly = (bool?)ViewBag.FavoritesOnly ?? false;
+    var favoriteCount = (int?)ViewBag.FavoriteCount ?? 0;
+    var hasFilters = !string.IsNullOrEmpty(currentSearch) || !string.IsNullOrEmpty(currentGenre);
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">@(favoritesOnly ? "Favorilerim" : "Koleksiyon")</h1>
+        <div class="page-subtitle">
+            @(favoritesOnly ? "Favori olarak işaretlediğin filmler" : "Arşivindeki tüm filmler tek bir yerde")
+        </div>
+    </div>
+    <span class="count-pill">@Model.Count() film</span>
+</div>
+
+<div class="filter-tabs">
+    <a asp-action="Index"
+       asp-route-searchString="@currentSearch"
+       asp-route-genre="@currentGenre"
+       class="filter-tab @(!favoritesOnly ? "active" : "")">
+        Tümü
+    </a>
+    <a asp-action="Index"
+       asp-route-searchString="@currentSearch"
+       asp-route-genre="@currentGenre"
+       asp-route-favoritesOnly="true"
+       class="filter-tab @(favoritesOnly ? "active" : "")">
+        <i class="bi bi-heart-fill"></i>
+        Favoriler
+        <span class="tab-count">@favoriteCount</span>
+    </a>
+</div>
+
+<form asp-action="Index" method="get" class="toolbar">
+    @if (favoritesOnly)
+    {
+        <input type="hidden" name="favoritesOnly" value="true" />
+    }
+    <div class="search-wrapper">
+        <i class="bi bi-search"></i>
+        <input type="text" name="searchString" value="@currentSearch" class="search-input"
+               placeholder="Film adı veya yönetmen ara..." />
+    </div>
+
+    <select name="genre" class="select-input">
+        <option value="">Tüm türler</option>
+        @foreach (var g in genres)
+        {
+            if (g == currentGenre)
+            {
+                <option value="@g" selected>@g</option>
+            }
+            else
+            {
+                <option value="@g">@g</option>
+            }
+        }
+    </select>
+
+    <div class="toolbar-actions">
+        <button type="submit" class="btn btn-secondary">
+            <i class="bi bi-funnel"></i> Uygula
+        </button>
+        @if (hasFilters)
+        {
+            <a asp-action="Index" asp-route-favoritesOnly="@(favoritesOnly ? "true" : null)"
+               class="btn btn-ghost btn-icon" title="Filtreleri temizle">
+                <i class="bi bi-x-lg"></i>
+            </a>
+        }
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div class="icon">
+            <i class="bi @(favoritesOnly ? "bi-heart" : "bi-collection")"></i>
+        </div>
+        <h3>
+            @if (favoritesOnly)
+            {
+                <text>Henüz favori film yok</text>
+            }
+            else if (hasFilters)
+            {
+                <text>Sonuç bulunamadı</text>
+            }
+            else
+            {
+                <text>Arşiv henüz boş</text>
+            }
+        </h3>
+        <p>
+            @if (favoritesOnly)
+            {
+                <text>Bir filmin posterindeki kalp ikonuna tıklayarak favori olarak işaretleyebilirsin.</text>
+            }
+            else if (hasFilters)
+            {
+                <text>Arama kriterlerini değiştirmeyi dene.</text>
+            }
+            else
+            {
+                <text>İlk filmini eklemek için sağ üstteki butona tıkla.</text>
+            }
+        </p>
+    </div>
+}
+else
+{
+    <div class="movie-grid">
+        @foreach (var item in Model)
+        {
+            <article class="movie-card">
+                <div class="poster-wrap">
+                    <a asp-action="Details" asp-route-id="@item.Id" class="poster-link">
+                        @if (!string.IsNullOrEmpty(item.PosterPath))
+                        {
+                            <img src="@item.PosterPath" alt="@item.Title afişi" loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="poster-placeholder"><i class="bi bi-film"></i></div>
+                        }
+                    </a>
+
+                    <button type="button"
+                            class="fav-btn @(item.IsFavorite ? "active" : "")"
+                            onclick="toggleFavorite(@item.Id, this)"
+                            aria-label="@(item.IsFavorite ? "Favorilerden çıkar" : "Favorilere ekle")"
+                            title="@(item.IsFavorite ? "Favorilerden çıkar" : "Favorilere ekle")">
+                        <i class="bi @(item.IsFavorite ? "bi-heart-fill" : "bi-heart")"></i>
+                    </button>
+
+                    <span class="rating-badge">
+                        <i class="bi bi-star-fill"></i>
+                        @item.Rating.ToString("0.0")
+                    </span>
+                </div>
+
+                <div class="card-body">
+                    <h3 class="card-title" title="@item.Title">@item.Title</h3>
+                    <p class="card-meta">
+                        <span>@item.Director</span>
+                        <span class="dot"></span>
+                        <span>@item.ReleaseYear</span>
+                    </p>
+                    <span class="genre-tag">@item.Genre</span>
+
+                    <div class="card-actions">
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-ghost btn-sm" title="Detay">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-ghost btn-sm" title="Düzenle">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-ghost btn-sm" title="Sil">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}

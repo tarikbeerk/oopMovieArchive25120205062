@@ -1,0 +1,67 @@
+@model MovieArchive.Models.Movie
+@{
+    ViewData["Title"] = "Film Sil";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Silme onayı</h1>
+        <div class="page-subtitle">Bu işlem geri alınamaz</div>
+    </div>
+    <a asp-action="Index" class="btn btn-ghost">
+        <i class="bi bi-arrow-left"></i> Listeye dön
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 col-xl-7">
+        <div class="confirm-card">
+            <div class="confirm-card-header">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <span>Bu filmi silmek istediğine emin misin?</span>
+            </div>
+
+            <div class="confirm-card-body">
+                @if (!string.IsNullOrEmpty(Model.PosterPath))
+                {
+                    <img src="@Model.PosterPath" alt="@Model.Title afişi" />
+                }
+                else
+                {
+                    <div class="poster-placeholder" style="border-radius: var(--radius-sm); aspect-ratio: 2/3;">
+                        <i class="bi bi-film"></i>
+                    </div>
+                }
+                <div>
+                    <h3 style="margin: 0 0 12px; font-size: 1.25rem; font-weight: 600;">@Model.Title</h3>
+                    <div class="info-grid" style="grid-template-columns: 120px 1fr; gap: 10px 16px;">
+                        <div class="info-label">Yönetmen</div>
+                        <div class="info-value">@Model.Director</div>
+
+                        <div class="info-label">Tür</div>
+                        <div class="info-value">@Model.Genre</div>
+
+                        <div class="info-label">Yıl</div>
+                        <div class="info-value">@Model.ReleaseYear</div>
+
+                        <div class="info-label">Puan</div>
+                        <div class="info-value detail-rating">
+                            <i class="bi bi-star-fill"></i> @Model.Rating.ToString("0.0")
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="confirm-card-footer">
+                <form asp-action="Delete" method="post" style="display: flex; gap: 8px; margin: 0;">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Evet, sil
+                    </button>
+                    <a asp-action="Index" class="btn btn-ghost">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

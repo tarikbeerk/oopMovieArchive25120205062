@@ -1,0 +1,85 @@
+@model MovieArchive.Models.Movie
+@{
+    ViewData["Title"] = "Yeni Film";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Yeni film ekle</h1>
+        <div class="page-subtitle">Koleksiyona yeni bir film kaydı oluştur</div>
+    </div>
+    <a asp-action="Index" class="btn btn-ghost">
+        <i class="bi bi-arrow-left"></i> Listeye dön
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 col-xl-7">
+        <form asp-action="Create" method="post" enctype="multipart/form-data" class="form-card">
+            <div asp-validation-summary="ModelOnly"></div>
+
+            <div class="form-group">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control" autofocus placeholder="Örn: Inception" />
+                <span asp-validation-for="Title"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="Genre" class="form-label"></label>
+                    <input asp-for="Genre" class="form-control" list="genreList" placeholder="Bilim Kurgu" />
+                    <datalist id="genreList">
+                        <option value="Aksiyon"></option>
+                        <option value="Macera"></option>
+                        <option value="Bilim Kurgu"></option>
+                        <option value="Drama"></option>
+                        <option value="Komedi"></option>
+                        <option value="Korku"></option>
+                        <option value="Gerilim"></option>
+                        <option value="Romantik"></option>
+                        <option value="Animasyon"></option>
+                        <option value="Belgesel"></option>
+                        <option value="Müzikal"></option>
+                        <option value="Fantastik"></option>
+                    </datalist>
+                    <span asp-validation-for="Genre"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Director" class="form-label"></label>
+                    <input asp-for="Director" class="form-control" placeholder="Christopher Nolan" />
+                    <span asp-validation-for="Director"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="ReleaseYear" class="form-label"></label>
+                    <input asp-for="ReleaseYear" class="form-control" type="number" min="1888" max="2100" placeholder="2010" />
+                    <span asp-validation-for="ReleaseYear"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="Rating" class="form-label"></label>
+                    <input asp-for="Rating" class="form-control" type="number" step="0.1" min="0" max="10" placeholder="8.5" />
+                    <span asp-validation-for="Rating"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="posterFile" class="form-label">Afiş resmi · opsiyonel</label>
+                <input type="file" id="posterFile" name="posterFile" class="file-input" accept="image/*" />
+                <div class="form-hint">.jpg, .png, .webp, .gif &middot; maks. 5 MB</div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-check-lg"></i> Kaydet
+                </button>
+                <a asp-action="Index" class="btn btn-ghost btn-lg">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
